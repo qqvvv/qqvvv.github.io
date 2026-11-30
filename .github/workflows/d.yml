@@ -33,7 +33,7 @@ jobs:
           rm -rf t-r4
           git clone https://github.com/qqvvv/r.git temp-repo
           rm -rf src/site/notes/r
-          # mkdir -p src/site/notes/r
+          mkdir -p src/site/notes
           cp -r temp-repo/d/* src/site/notes/
           rm -rf temp-repo
 
