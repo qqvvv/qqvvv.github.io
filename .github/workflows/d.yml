@@ -25,23 +25,31 @@ jobs:
         uses: actions/checkout@v4
 
       # ✨ 添加这一步：克隆 repositoRy 仓库
-      - name: Clone notes from repositoRy
-        run: |
-          git clone https://github.com/qqvvv/r.git temp-repo
-          # rm -rf src/site/notes
-          # mkdir -p src/site/notes/r
-          cp -r temp-repo/d/* src/site/notes/
-          rm -rf temp-repo
-          git clone https://github.com/6cc/r4.git t-r4
-          # rm -rf src/site/notes/2024
-          mkdir -p src/site/notes/2024
-          cp -r t-r4/2024/* src/site/notes/2024/
-          rm -rf t-r4
-          git clone https://github.com/qqvvv/gitJournal.git t-gj
-          # rm -rf src/site/notes/j
-          mkdir -p src/site/notes/j
-          cp -r t-gj/* src/site/notes/j/
-          rm -rf t-gj
+      - name: Clone notes with sparse-checkout
+  run: |
+    tmpdir=$(mktemp -d)
+    trap "rm -rf $tmpdir" EXIT
+    
+    repos=(
+      "https://github.com/qqvvv/r.git|d|"
+      "https://github.com/6cc/r4.git|2024|2024"
+      "https://github.com/qqvvv/gitJournal.git|.|j"
+    )
+    
+    mkdir -p src/site/notes
+    
+    for repo in "${repos[@]}"; do
+      IFS='|' read -r url source target <<< "$repo"
+      reponame=$(basename "$url" .git)
+      repodir="$tmpdir/$reponame"
+      
+      git clone --depth 1 --filter=blob:none --sparse "$url" "$repodir"
+      git -C "$repodir" sparse-checkout set "$source"
+      
+      dest="src/site/notes${target:+/$target}"
+      mkdir -p "$dest"
+      cp -r "$repodir/$source"/* "$dest/"
+    done
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
