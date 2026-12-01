@@ -28,15 +28,20 @@ jobs:
       - name: Clone notes from repositoRy
         run: |
           git clone https://github.com/qqvvv/r.git temp-repo
-          # rm -rf src/site/notes
-          mkdir -p src/site/notes/r
-          cp -r temp-repo/d/* src/site/notes/r/
+          rm -rf src/site/notes
+          # mkdir -p src/site/notes/r
+          cp -r temp-repo/d/* src/site/notes/
           rm -rf temp-repo
           git clone https://github.com/6cc/r4.git t-r4
-          # rm -rf src/site/notes/2024
-          mkdir -p src/site/notes/r/2024
-          cp -r t-r4/2024/* src/site/notes/r/2024/
+          rm -rf src/site/notes/2024
+          mkdir -p src/site/notes/2024
+          cp -r t-r4/2024/* src/site/notes/2024/
           rm -rf t-r4
+          git clone https://github.com/qqvvv/gitJournal.git t-gj
+          # rm -rf src/site/notes/j
+          mkdir -p src/site/notes/j
+          cp -r t-gj/* src/site/notes/j/
+          rm -rf t-gj
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
