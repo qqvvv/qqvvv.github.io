@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches:
-      - main  # 或您的主分支名称
+      - main
   pull_request:
     branches:
       - main
@@ -24,7 +24,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # ✨ 添加这一步：克隆 repositoRy 仓库
       - name: Clone notes with sparse-checkout
         run: |
           tmpdir=$(mktemp -d)
@@ -43,18 +42,39 @@ jobs:
             reponame=$(basename "$url" .git)
             repodir="$tmpdir/$reponame"
             
-            git clone --depth 1 --filter=blob:none --sparse "$url" "$repodir"
-            git -C "$repodir" sparse-checkout set "$source"
+            echo "📥 克隆: $url"
+            git clone --depth 1 --filter=blob:none --sparse "$url" "$repodir" || {
+              echo "❌ 克隆失败: $url"
+              exit 1
+            }
+            
+            echo "🎯 设置 sparse-checkout: $source"
+            git -C "$repodir" sparse-checkout set "$source" || {
+              echo "❌ sparse-checkout 失败"
+              exit 1
+            }
             
             dest="src/site/notes${target:+/$target}"
             mkdir -p "$dest"
-            cp -r "$repodir/$source"/* "$dest/"
+            
+            echo "📋 复制: $repodir/$source → $dest"
+            if [ -d "$repodir/$source" ]; then
+              cp -r "$repodir/$source"/* "$dest/" 2>/dev/null || true
+              echo "✅ 完成"
+            else
+              echo "⚠️ 源目录不存在: $repodir/$source"
+              ls -la "$repodir/"
+              exit 1
+            fi
           done
+          
+          echo "=== 最终结构 ==="
+          find src/site/notes -maxdepth 2 -type d
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'  # 根据需要调整版本
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -66,7 +86,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'dist'  # 指定输出目录
+          path: 'dist'
 
   deploy:
     environment:
