@@ -47,6 +47,11 @@ jobs:
               echo "SKIP: 仓库路径为空 - $url"
               continue
             fi
+
+            # target 仅当为空时才赋值为 source 的 basename
+            if [ -z "$target" ]; then
+              target="$(basename "$source")"
+            fi
             
             git clone --depth 1 --filter=blob:none --sparse "$url" "$repodir"
             git -C "$repodir" sparse-checkout set "$source"
