@@ -32,7 +32,7 @@ jobs:
           
           repos=(
             "https://github.com/qqvvv/m.git|d"
-            "https://github.com/mmistakes/jekyll-theme-basically-basic.git|_recipes"
+            "https://github.com/mmistakes/so-simple-theme.git|docs"
           )
           
           mkdir -p src/site/notes
@@ -56,8 +56,8 @@ jobs:
               echo "SKIP: 路径不存在 - $repodir/$source"
               continue
             fi
-            
-            dest="src/site/notes${target}"
+
+            dest="./src/site/notes${target:+/$target}"
             mkdir -p "$dest"
             cp -r "$repodir/$source"/* "$dest/"
           done
