@@ -32,7 +32,7 @@ jobs:
           
           repos=(
             "https://github.com/qqvvv/m.git|d"
-            "https://github.com/mmistakes/so-simple-theme.git|docs"
+            "https://github.com/mmistakes/so-simple-theme.git|example"
           )
           
           mkdir -p src/site/notes
